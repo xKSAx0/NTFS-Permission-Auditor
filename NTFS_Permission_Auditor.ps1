@@ -20,6 +20,8 @@ param(
     [string]$OutputPath = (Join-Path $PSScriptRoot "Reports")
 )
 
+$ScanStart = Get-Date
+
 # ============================================================================
 # ERROR HANDLING AND LOGGING SETUP
 # ============================================================================
@@ -35,7 +37,7 @@ $logFile = "$logPath\NTFS_Audit_$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss').log"
 function Write-Log {
     param(
         [string]$Message,
-        [ValidateSet("INFO", "WARNING", "ERROR", "SUCCESS", "GREEN", "YELLOW", "RED")]
+        [ValidateSet("INFO", "WARNING", "ERROR", "SUCCESS", "GREEN", "YELLOW", "RED","CYAN","WHITE")]
         [string]$Level = "INFO"
     )
 
@@ -51,7 +53,7 @@ function Write-Log {
 function Write-StatusColor {
     param(
         [string]$Message,
-        [ValidateSet("GREEN", "YELLOW", "RED")]
+        [ValidateSet("GREEN","YELLOW","RED","CYAN","WHITE")]
         [string]$Status
     )
 
@@ -59,6 +61,12 @@ function Write-StatusColor {
         "GREEN"  = "Green"
         "YELLOW" = "Yellow"
         "RED"    = "Red"
+        "CYAN"   = "Cyan"
+        "WHITE"  = "White"
+    }
+
+    if (-not $colorMap.ContainsKey($Status)) {
+        $Status = "WHITE"
     }
 
     Write-Host $Message -ForegroundColor $colorMap[$Status]
@@ -121,7 +129,7 @@ foreach ($folder in $allFolders) {
                 Folder            = $folder
                 Identity          = $ace.IdentityReference
                 FileSystemRights  = $ace.FileSystemRights
-                AccessControlType = $ace.AccessControlType
+                "Access Type" = $ace.AccessControlType
                 InheritanceFlags  = $ace.InheritanceFlags
                 PropagationFlags  = $ace.PropagationFlags
                 IsInherited       = $inherited
@@ -266,21 +274,38 @@ function filterTable() {
 Write-StatusColor "  HTML report: $htmlPath" "GREEN"
 
 # Summary
-Write-Host "`n" + "="*60 + "`n  AUDIT SUMMARY`n" + "="*60
-Write-StatusColor "  Folders scanned:    $totalFolders" "GREEN"
-Write-StatusColor "  Total ACEs:         $totalAces" "GREEN"
-Write-StatusColor "  Explicit ACEs:      $explicitCount" "GREEN"
-Write-StatusColor "  Inherited ACEs:     $inheritedCount" "GREEN"
+$Duration = (Get-Date) - $ScanStart
+$UniqueIdentities = ($auditResults | Select-Object -ExpandProperty Identity -Unique).Count
+Write-Progress -Activity "Scanning folders" -Completed
+
+Write-Host ""
+Write-Host ("="*60)
+Write-Host "SCAN SUMMARY"
+Write-Host ("="*60)
+
+Write-StatusColor "Target Path       : $Path" "Cyan"
+Write-StatusColor "Folders Scanned   : $totalFolders" "Green"
+Write-StatusColor "ACL Entries       : $totalAces" "Green"
+Write-StatusColor "Unique Identities : $UniqueIdentities" "Green"
+Write-StatusColor "Explicit ACEs     : $explicitCount" "Green"
+Write-StatusColor "Inherited ACEs    : $inheritedCount" "Green"
+Write-StatusColor "Errors            : $errorCount" "Green"
+Write-StatusColor ("Duration          : {0:hh\:mm\:ss}" -f $Duration) "Green"
+Write-StatusColor "CSV Report        : $csvPath" "Green"
+Write-StatusColor "HTML Report       : $htmlPath" "Green"
 
 if ($everyoneWrite.Count -gt 0 -or $authFull.Count -gt 0) {
-    Write-StatusColor "  OVERALL: CRITICAL - Risky permissions detected" "RED"
+    Write-StatusColor "OVERALL           : CRITICAL - Risky permissions detected" "Red"
 }
 elseif ($explicitCount -gt 0) {
-    Write-StatusColor "  OVERALL: WARNING - Review explicit ACEs" "YELLOW"
+    Write-StatusColor "OVERALL           : WARNING - Review explicit ACEs" "Yellow"
 }
 else {
-    Write-StatusColor "  OVERALL: HEALTHY" "GREEN"
+    Write-StatusColor "OVERALL           : HEALTHY" "Green"
 }
 
-Write-Host "`n  Log file: $logFile`n" -ForegroundColor DarkGray
+Write-Host ""
+Write-StatusColor "Scan Complete." "Green"
+Write-Host "Log File          : $logFile" -ForegroundColor DarkGray
+
 Write-Log -Message "========== NTFS PERMISSION AUDIT COMPLETED ==========" -Level "INFO"

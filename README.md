@@ -1,95 +1,154 @@
 # NTFS Permission Auditor
 
-A read-only PowerShell audit tool for NTFS permissions on a Windows folder tree.
+## Overview
 
-The script enumerates folders up to a configurable depth, collects every Access Control Entry (ACE), highlights risky permission patterns with colour-coded statuses, and exports the full results to CSV and HTML reports.
+The NTFS Permission Auditor is a PowerShell-based auditing tool designed to analyze NTFS permissions across Windows Server file systems.
 
-> This tool does not change NTFS permissions, file ownership, or any system configuration.
+It recursively scans folders, enumerates Access Control Lists (ACLs), identifies common security risks, and generates professional CSV and HTML reports to assist administrators with permission reviews.
 
-## What it audits
+---
 
-- Folder-level NTFS permissions (DACL / `Get-Acl`)
-- Explicit vs. inherited ACEs
-- Identity, rights, access-control type, and inheritance flags per ACE
-- Risky permission patterns:
-  - `Everyone` with write or modify rights
-  - `Authenticated Users` with `FullControl`
-  - High counts of explicit (non-inherited) ACEs per identity
-- Top 10 identities by ACE count across the tree
+## Features
 
-## Requirements
+### Permission Auditing
 
-- Windows PowerShell 5.1 or later
-- Local file-system access to the target folder
-- Read permission on the target folders (access-denied folders are skipped and logged)
-- No Active Directory or RSAT required
+- Recursive folder scanning
+- Enumerate NTFS ACLs
+- Read Allow/Deny permissions
+- Detect inherited permissions
+- Detect explicit permissions
 
-## Usage
+---
 
-Run PowerShell as a user with read access to the target tree:
+### Reporting
 
-```powershell
-.\NTFS_Permission_Auditor.ps1 -Path "C:\Shares"
-```
+- CSV Export
+- HTML Report
+- Console Summary
+- Scan Statistics
+- Top Identities by ACE Count
 
-### Parameters
+---
 
-```powershell
-.\NTFS_Permission_Auditor.ps1 -Path "D:\Data" -Depth 5 -IncludeHidden
-```
+### Risk Analysis
 
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `-Path` | string | *(required)* | Root folder to scan |
-| `-Depth` | int (1–20) | `3` | Recursion depth |
-| `-IncludeHidden` | switch | off | Include hidden and system folders |
-| `-OutputPath` | string | `Reports\` next to the script | Where reports are saved |
+- Detect Everyone write permissions
+- Detect Authenticated Users Full Control
+- Count Explicit ACLs
+- Count Inherited ACLs
 
-## Output
+---
 
-The script creates a `Reports` folder beside the script (or at `-OutputPath`) and saves:
+### Logging
 
-```text
-NTFS_Permission_Audit_YYYY-MM-DD_HH-mm-ss.csv
-NTFS_Permission_Audit_YYYY-MM-DD_HH-mm-ss.html
-```
+- Timestamped audit logs
+- Console status messages
+- Error tracking
 
-The HTML report includes a summary, a searchable table with column highlighting, and a text filter.
+---
 
-A detailed log is written to:
+## Example Console Output
 
 ```text
-C:\Scripts\Logs\NTFS_Audit_YYYY-MM-DD_HH-mm-ss.log
+Folders Scanned : 4
+
+ACL Entries : 24
+
+Unique Identities : 5
+
+Explicit ACEs : 9
+
+Inherited ACEs : 15
+
+CSV Report :
+Reports\NTFS_Permission_Audit_2026-07-21.csv
+
+HTML Report :
+Reports\NTFS_Permission_Audit_2026-07-21.html
+
+Overall :
+WARNING – Review explicit ACEs
 ```
 
-## Status meanings
+---
 
-| Status | Meaning |
-|---|---|
-| GREEN | No issue found by this check |
-| YELLOW | Review required; may be a valid exception |
-| RED | Higher-risk finding that needs attention |
+## Reports
 
-A yellow or red status is not automatically an error. Permission decisions should be based on context, documented exceptions, and organisational policy.
+The script generates:
 
-## Skills demonstrated
+- CSV Report
+- HTML Report
+- Log File
 
-- NTFS and Access Control List (ACL) analysis
-- PowerShell functions, parameters, and validation
-- File-system enumeration with `Get-ChildItem` and `Get-Acl`
-- Read-only auditing and change-control awareness
-- CSV and HTML reporting with embedded filtering
-- Structured logging and error handling
+Example:
 
-## Future improvements
+```
+Reports\
+│
+├── NTFS_Permission_Audit_2026-07-21.csv
+├── NTFS_Permission_Audit_2026-07-21.html
+└── Logs\
+    └── NTFS_Audit_2026-07-21.log
+```
 
-- Compare audit results against a known-good baseline
-- Detect and flag ACL changes vs. the last run
-- Add owner and audit-ACE inspection
-- Export per-folder permission snapshots for change tracking
-- Schedule recurring runs and send the HTML report by email
-- Add approved exceptions from a configuration file
+---
+
+## Technologies
+
+- PowerShell 5.1+
+- Windows Server
+- NTFS ACLs
+- Get-Acl
+- PSCustomObject
+- HTML Reporting
+- CSV Export
+
+---
+
+## Current Project Status
+
+### Phase 1 — Core Auditing
+
+✔ Complete
+
+- Folder Enumeration
+- NTFS Permission Collection
+- ACL Enumeration
+
+---
+
+### Phase 2 — Reporting
+
+✔ Complete
+
+- CSV Export
+- HTML Report
+- Console Summary
+- Statistics
+- Risk Summary
+- Logging
+
+---
+
+### Planned Enhancements
+
+### Phase 3 — Enterprise Features
+
+- Scan UNC Network Shares
+- Resolve Active Directory Users and Groups
+- Highlight Broken Inheritance
+- Detect Overly Permissive Permissions
+
+### Phase 4 — Polish
+
+- Improved Help Menu
+- Enhanced Error Handling
+- Report Styling Improvements
+- Screenshots
+- Documentation
+
+---
 
 ## Disclaimer
 
-This is a learning and portfolio project built in a home-lab environment. Test all scripts in a non-production environment before using them in an enterprise environment.
+This project was created as a learning exercise and portfolio project for Windows Server and PowerShell administration. It is intended for home labs and demonstration environments and should be tested thoroughly before being used in production.
