@@ -2,44 +2,56 @@
 
 ## Overview
 
-The NTFS Permission Auditor is a PowerShell-based auditing tool designed to analyze NTFS permissions across Windows Server file systems.
-
-It recursively scans folders, enumerates Access Control Lists (ACLs), identifies common security risks, and generates professional CSV and HTML reports to assist administrators with permission reviews.
+The NTFS Permission Auditor is an enterprise-style PowerShell auditing tool that analyzes NTFS permissions across Windows file systems. It recursively scans directories, enumerates Access Control Lists (ACLs), identifies common security risks, and generates professional reports to assist administrators with permission reviews and security audits.
 
 ---
 
 ## Features
 
-### Permission Auditing
+### NTFS Permission Auditing
 
 - Recursive folder scanning
 - Enumerate NTFS ACLs
 - Read Allow/Deny permissions
 - Detect inherited permissions
 - Detect explicit permissions
+- Enumerate folder security information
 
 ---
 
-### Reporting
+## Reporting
 
-- CSV Export
+- CSV Report
 - HTML Report
 - Console Summary
+- Audit Log
 - Scan Statistics
 - Top Identities by ACE Count
 
 ---
 
-### Risk Analysis
+## Enterprise Security Analysis
 
 - Detect Everyone write permissions
+- Detect Everyone Full Control
 - Detect Authenticated Users Full Control
-- Count Explicit ACLs
-- Count Inherited ACLs
+- Detect Broken Inheritance
+- Detect Unknown SIDs
+- Security Risk Summary
+- Security Score
+- Enterprise Audit Summary
 
 ---
 
-### Logging
+## Network Support
+
+- Local NTFS volumes
+- UNC Network Share support
+- File Server auditing
+
+---
+
+## Logging
 
 - Timestamped audit logs
 - Console status messages
@@ -47,48 +59,47 @@ It recursively scans folders, enumerates Access Control Lists (ACLs), identifies
 
 ---
 
-## Example Console Output
+## Console Summary
+
+Example output:
 
 ```text
-Folders Scanned : 4
+Target Path         : C:\CompanyShare
 
-ACL Entries : 24
+Folders Scanned     : 4
 
-Unique Identities : 5
+ACL Entries         : 24
 
-Explicit ACEs : 9
+Unique Identities   : 5
 
-Inherited ACEs : 15
+Explicit ACEs       : 9
 
-CSV Report :
+Inherited ACEs      : 15
+
+Security Score      : 96 / 100
+
+Overall Status      : WARNING
+
+CSV Report
 Reports\NTFS_Permission_Audit_2026-07-21.csv
 
-HTML Report :
+HTML Report
 Reports\NTFS_Permission_Audit_2026-07-21.html
-
-Overall :
-WARNING – Review explicit ACEs
 ```
 
 ---
 
-## Reports
+## Reports Generated
 
-The script generates:
-
-- CSV Report
-- HTML Report
-- Log File
-
-Example:
+The auditor generates:
 
 ```
-Reports\
+Reports
 │
-├── NTFS_Permission_Audit_2026-07-21.csv
-├── NTFS_Permission_Audit_2026-07-21.html
-└── Logs\
-    └── NTFS_Audit_2026-07-21.log
+├── NTFS_Permission_Audit_YYYY-MM-DD.csv
+├── NTFS_Permission_Audit_YYYY-MM-DD.html
+└── Logs
+    └── NTFS_Audit_YYYY-MM-DD.log
 ```
 
 ---
@@ -97,55 +108,67 @@ Reports\
 
 - PowerShell 5.1+
 - Windows Server
-- NTFS ACLs
+- NTFS Access Control Lists (ACLs)
 - Get-Acl
 - PSCustomObject
+- CSV Export
 - HTML Reporting
-- CSV Export
 
 ---
 
-## Current Project Status
+## Project Roadmap
 
-### Phase 1 — Core Auditing
+### Version 1.0
 
-✔ Complete
+✔ Core NTFS Permission Auditing
 
-- Folder Enumeration
-- NTFS Permission Collection
+- Recursive Scanning
 - ACL Enumeration
-
----
-
-### Phase 2 — Reporting
-
-✔ Complete
-
-- CSV Export
-- HTML Report
-- Console Summary
-- Statistics
-- Risk Summary
+- CSV Reporting
+- HTML Reporting
+- Risk Analysis
 - Logging
 
 ---
 
-### Planned Enhancements
+### Version 1.2
 
-### Phase 3 — Enterprise Features
+✔ Enterprise Features
 
-- Scan UNC Network Shares
-- Resolve Active Directory Users and Groups
-- Highlight Broken Inheritance
-- Detect Overly Permissive Permissions
+- UNC Network Share Support
+- Enterprise Security Summary
+- Broken Inheritance Detection
+- Unknown SID Detection
+- Security Score
+- Professional Console Summary
+- Improved Logging
+- Enhanced Reporting
 
-### Phase 4 — Polish
+---
 
-- Improved Help Menu
-- Enhanced Error Handling
-- Report Styling Improvements
-- Screenshots
-- Documentation
+## Example Use Cases
+
+- File Server Permission Reviews
+- Department Share Audits
+- Security Assessments
+- NTFS Permission Documentation
+- Compliance Reporting
+- Windows Server Administration
+- Home Lab Learning
+- PowerShell Portfolio Demonstration
+
+---
+
+## Future Enhancements
+
+Potential future improvements include:
+
+- Permission Baseline Comparison
+- Historical Audit Reports
+- Scheduled Scans
+- Email Notifications
+- Interactive Dashboard
+- GUI Interface
 
 ---
 

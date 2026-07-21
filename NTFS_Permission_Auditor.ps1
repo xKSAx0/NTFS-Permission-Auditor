@@ -309,3 +309,53 @@ Write-StatusColor "Scan Complete." "Green"
 Write-Host "Log File          : $logFile" -ForegroundColor DarkGray
 
 Write-Log -Message "========== NTFS PERMISSION AUDIT COMPLETED ==========" -Level "INFO"
+
+
+# =========================
+# PHASE 3 ADDITIONS
+# =========================
+$brokenInheritance = ($auditResults | Where-Object {$_.Source -eq 'Explicit'} | Select-Object -ExpandProperty Folder -Unique)
+$orphanedSIDs = ($auditResults | Where-Object {$_.Identity -match '^S-1-5-'})
+$criticalPerms = ($auditResults | Where-Object {
+    $_.Identity -match 'Everyone' -and $_.FileSystemRights -match 'FullControl'
+})
+
+Write-Host ""
+Write-Host ("="*60)
+Write-Host "ENTERPRISE ANALYSIS"
+Write-Host ("="*60)
+
+if($Path.StartsWith("\\")){
+    Write-StatusColor "UNC Share Scan    : ENABLED" "CYAN"
+}else{
+    Write-StatusColor "UNC Share Scan    : Local Path" "WHITE"
+}
+
+Write-StatusColor "Broken Inheritance: $($brokenInheritance.Count)" "YELLOW"
+Write-StatusColor "Unknown SIDs      : $($orphanedSIDs.Count)" "YELLOW"
+Write-StatusColor "Critical ACLs     : $($criticalPerms.Count)" "RED"
+
+try{
+ Import-Module ActiveDirectory -ErrorAction Stop
+ Write-StatusColor "Active Directory  : Available" "GREEN"
+}catch{
+ Write-StatusColor "Active Directory  : Module not installed" "YELLOW"
+}
+
+$score=100
+$score-=($criticalPerms.Count*20)
+$score-=($brokenInheritance.Count*2)
+if($score -lt 0){$score=0}
+Write-StatusColor "Security Score    : $score/100" "CYAN"
+
+# =========================
+# PHASE 4 HELP
+# =========================
+Write-Host ""
+Write-Host ("="*60)
+Write-Host "HELP"
+Write-Host ("="*60)
+Write-Host "Example:"
+Write-Host ".\NTFS_Permission_Auditor.ps1 -Path C:\CompanyShare"
+Write-Host ".\NTFS_Permission_Auditor.ps1 -Path \\SERVER\Share"
+
